@@ -1,0 +1,17 @@
+# Tarea 10 — Casos de error (Carrito F.L / Tienda Tech)
+
+Práctica de la Semana 10 enfocada en el manejo de errores en el consumo de APIs REST con JavaScript modular (ESM) sobre **Carrito F.L** (`ejercicios.html`), consumiendo DummyJSON como API de prueba.
+
+## Mecanismos implementados
+- **Error tipado (`ErrorApi`):** clasificación en `red`, `http_4xx`, `http_5xx` y `timeout` en `js/api.js`.
+- **Control de tiempo de espera:** cancelación con `AbortController` y `setTimeout`.
+- **Normalización defensiva:** uso del operador `??` para evitar fallos por campos nulos o ausentes.
+- **Estados de interfaz:** separación entre `#sinResultados` (búsqueda sin coincidencias) y `#estadoError` con botón **Reintentar** (`s10:reintentar`).
+
+## Pruebas realizadas en DevTools
+- Bloqueo de URL (`Request conditions`) → `Error tipo: red`
+- Ruta inexistente (`/products/999999`) → `404` / `Error tipo: http_4xx`
+- Latencia `Slow 4G` con `AbortController` → `Error tipo: timeout`
+
+## Autor
+- **Franklin Lituma** — Carrera de Desarrollo de Software, Instituto Tecnológico Superior Particular Sudamericano.
