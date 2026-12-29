@@ -5,10 +5,29 @@ import { calcularTotales, totalUnidades, formatoDinero } from './calculos.js';
 import { crearTarjetaProducto, crearItemCarrito, lineaResumen } from './componentes.js';
 
 export function renderCatalogo() {
+  const elError = document.getElementById("estadoError");
+  const elTipo = document.getElementById("errorTipo");
+  const elMsg = document.getElementById("errorMensaje");
+
+  if (estado.errorApi) {
+    dom.contCatalogo.replaceChildren();
+    dom.sinResultados.hidden = true;
+    if (elError) {
+      elError.hidden = false;
+      if (elTipo) elTipo.textContent = `Error tipo: ${estado.errorApi.tipo}`;
+      if (elMsg) elMsg.textContent = estado.errorApi.mensajeUsuario;
+    }
+    return;
+  }
+
+  if (elError) elError.hidden = true;
+
+  const fuente = estado.productos.length > 0 ? estado.productos : catalogo;
   const texto = estado.busqueda.toLowerCase();
-  const visibles = catalogo.filter((p) => {
-    const coincideTexto = p.nombre.toLowerCase().includes(texto);
-    const coincideCategoria = estado.categoria === "todas" || p.categoria === estado.categoria;
+  const visibles = fuente.filter((p) => {
+    const coincideTexto = String(p.nombre ?? "").toLowerCase().includes(texto);
+    const coincideCategoria =
+      estado.categoria === "todas" || (p.categoria ?? "Accesorios") === estado.categoria;
     return coincideTexto && coincideCategoria;
   });
 
@@ -27,7 +46,7 @@ export function renderCarrito() {
     dom.listaCarrito.append(crearItemCarrito(item));
     if (dom.dropdownLista) dom.dropdownLista.append(crearItemCarrito(item));
   }
-  
+
   const vacio = estado.carrito.length === 0;
   dom.carritoVacio.hidden = !vacio;
   if (dom.dropdownVacio) dom.dropdownVacio.hidden = !vacio;
@@ -39,7 +58,7 @@ export function renderCarrito() {
 export function renderResumen() {
   const t = calcularTotales();
   const unidades = totalUnidades();
-  
+
   const contenidoResumen = [
     lineaResumen(`Subtotal (${unidades} u.)`, formatoDinero(t.subtotal)),
     lineaResumen("Descuento", t.descuento > 0 ? `- ${formatoDinero(t.descuento)}` : "No aplica", "descuento"),
@@ -49,7 +68,7 @@ export function renderResumen() {
   ];
 
   dom.resumen.replaceChildren(...contenidoResumen);
-  
+
   if (dom.dropdownResumen) {
     dom.dropdownResumen.replaceChildren(lineaResumen("Total", formatoDinero(t.total), "total"));
   }
@@ -60,7 +79,7 @@ export function renderBadge() {
   dom.badge.textContent = totalUnidades();
   if (dom.badge.textContent !== anterior) {
     dom.badge.classList.remove("pulso");
-    void dom.badge.offsetWidth; 
+    void dom.badge.offsetWidth;
     dom.badge.classList.add("pulso");
   }
 }
